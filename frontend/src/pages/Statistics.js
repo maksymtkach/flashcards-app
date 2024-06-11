@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PageLayout from '../components/PageLayout';
 import studyService from '../services/studyService';
 import './Statistics.css';
 
@@ -72,68 +73,59 @@ function Statistics() {
   };
 
   if (loading) {
-    return <div className="loading">Loading statistics...</div>;
+    return (
+      <PageLayout title="Statistics">
+        <div className="loading">Loading statistics...</div>
+      </PageLayout>
+    );
   }
 
   return (
-    <div className="statistics-container">
-      <div className="stats-header">
-        <button onClick={() => navigate('/decks')} className="btn-back">
-          ← Back to Decks
-        </button>
-        <h1>📊 Your Study Statistics</h1>
-      </div>
-
+    <PageLayout title="Statistics">
       {error && <div className="error-message">{error}</div>}
 
       {stats && (
         <>
           <div className="stats-overview">
             <div className="stat-card">
-              <div className="stat-icon">📚</div>
               <div className="stat-content">
-                <div className="stat-value">{stats.total_sessions || 0}</div>
                 <div className="stat-label">Total Sessions</div>
+                <div className="stat-value">{stats.total_sessions || 0}</div>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">✅</div>
               <div className="stat-content">
-                <div className="stat-value">{stats.completed_sessions || 0}</div>
                 <div className="stat-label">Completed</div>
+                <div className="stat-value">{stats.completed_sessions || 0}</div>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">📝</div>
               <div className="stat-content">
-                <div className="stat-value">{stats.total_answers || 0}</div>
                 <div className="stat-label">Cards Studied</div>
+                <div className="stat-value">{stats.total_answers || 0}</div>
               </div>
             </div>
 
             <div className="stat-card highlight">
-              <div className="stat-icon">🎯</div>
               <div className="stat-content">
-                <div className="stat-value">{stats.average_accuracy?.toFixed(1) || 0}%</div>
                 <div className="stat-label">Accuracy</div>
+                <div className="stat-value">{stats.average_accuracy?.toFixed(1) || 0}%</div>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">⏱️</div>
               <div className="stat-content">
-                <div className="stat-value">{formatDuration(stats.total_study_time)}</div>
                 <div className="stat-label">Study Time</div>
+                <div className="stat-value">{formatDuration(stats.total_study_time)}</div>
               </div>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">⭐</div>
               <div className="stat-content">
-                <div className="stat-value">{stats.average_quality?.toFixed(1) || 0}</div>
                 <div className="stat-label">Avg Quality</div>
+                <div className="stat-value">{stats.average_quality?.toFixed(1) || 0}</div>
               </div>
             </div>
           </div>
@@ -164,12 +156,12 @@ function Statistics() {
                 </div>
                 <div className="session-details">
                   <div className="session-stats">
-                    <span>📅 {formatDate(session.started_at)}</span>
-                    <span>📝 {session.answer_count} cards</span>
+                    <span>{formatDate(session.started_at)}</span>
+                    <span>{session.answer_count} cards</span>
                     {session.status === 'completed' && (
                       <>
-                        <span>🎯 {session.accuracy?.toFixed(1)}% accuracy</span>
-                        <span>⏱️ {formatDuration(session.duration_seconds)}</span>
+                        <span>{session.accuracy?.toFixed(1)}% accuracy</span>
+                        <span>{formatDuration(session.duration_seconds)}</span>
                       </>
                     )}
                   </div>
@@ -181,10 +173,10 @@ function Statistics() {
                       style={{
                         width: `${session.accuracy}%`,
                         background: session.accuracy >= 80
-                          ? 'linear-gradient(90deg, #4caf50, #66bb6a)'
+                          ? '#7ED957'
                           : session.accuracy >= 60
-                          ? 'linear-gradient(90deg, #ff9800, #ffa726)'
-                          : 'linear-gradient(90deg, #f44336, #e57373)'
+                          ? '#4DA3FF'
+                          : '#FF5C5C'
                       }}
                     />
                   </div>
@@ -194,7 +186,7 @@ function Statistics() {
           </div>
         </div>
       )}
-    </div>
+    </PageLayout>
   );
 }
 

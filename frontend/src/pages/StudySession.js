@@ -94,7 +94,7 @@ function StudySession() {
     return (
       <div className="study-container">
         <div className="study-complete">
-          <h2>🎉 Session Complete!</h2>
+          <h2>Session Complete!</h2>
           <p>You've studied all cards in this deck.</p>
           {progress && (
             <div className="final-stats">
@@ -110,8 +110,9 @@ function StudySession() {
     );
   }
 
-  const frontSide = currentCard.sides.find((s) => s.side_type === 'front');
-  const backSide = currentCard.sides.find((s) => s.side_type === 'back');
+  // Safe access to card sides with fallback
+  const frontSide = currentCard?.sides?.find((s) => s.side_type === 'front');
+  const backSide = currentCard?.sides?.find((s) => s.side_type === 'back');
 
   return (
     <div className="study-container">
@@ -149,19 +150,19 @@ function StudySession() {
           <p>How well did you know this?</p>
           <div className="quality-buttons">
             <button onClick={() => handleAnswer(false, 1)} className="btn-quality btn-hard">
-              😓 Hard (1)
+              Hard
             </button>
             <button onClick={() => handleAnswer(false, 2)} className="btn-quality btn-medium">
-              😐 Okay (2)
+              Okay
             </button>
             <button onClick={() => handleAnswer(true, 3)} className="btn-quality btn-good">
-              🙂 Good (3)
+              Good
             </button>
             <button onClick={() => handleAnswer(true, 4)} className="btn-quality btn-easy">
-              😊 Easy (4)
+              Easy
             </button>
             <button onClick={() => handleAnswer(true, 5)} className="btn-quality btn-perfect">
-              🤩 Perfect (5)
+              Perfect
             </button>
           </div>
         </div>

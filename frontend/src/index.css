@@ -1,13 +1,35 @@
+:root {
+  /* Neo-Engineering Minimalism - Dark Theme */
+  --bg-primary: #0E0F11;
+  --bg-secondary: #1A1B1D;
+  --bg-card: #1A1B1D;
+  --text-primary: #E8E9EC;
+  --text-secondary: #A7A9AD;
+  --text-tertiary: #6B6D70;
+  --accent-blue: #4DA3FF;
+  --success: #7ED957;
+  --danger: #FF5C5C;
+  --border-light: #2A2C2F;
+  --border-medium: #3A3C3F;
+
+  /* Typography */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Fira Code", "Fira Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
 }

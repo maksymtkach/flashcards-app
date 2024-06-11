@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import PageLayout from '../components/PageLayout';
 import deckService from '../services/deckService';
 import './DeckList.css';
 
@@ -17,8 +17,6 @@ function DeckList() {
   const [newDeck, setNewDeck] = useState({ name: '', description: '', is_public: false });
   const [creating, setCreating] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
-
-  const { logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -79,25 +77,20 @@ function DeckList() {
   };
 
   if (loading) {
-    return <div className="loading">Loading your decks...</div>;
+    return (
+      <PageLayout title="My Decks">
+        <div className="loading">Loading your decks...</div>
+      </PageLayout>
+    );
   }
 
   return (
-    <div className="deck-list-container">
-      <header className="deck-header">
-        <h1>📚 My Flashcard Decks</h1>
-        <div className="header-actions">
-          <button onClick={() => navigate('/statistics')} className="btn-statistics">
-            📊 Statistics
-          </button>
-          <button onClick={() => setShowCreateForm(!showCreateForm)} className="btn-create">
-            {showCreateForm ? 'Cancel' : '+ New Deck'}
-          </button>
-          <button onClick={logout} className="btn-logout">
-            Logout
-          </button>
-        </div>
-      </header>
+    <PageLayout title="My Decks">
+      <div className="deck-actions-bar">
+        <button onClick={() => setShowCreateForm(!showCreateForm)} className="btn-primary">
+          {showCreateForm ? 'Cancel' : 'New Deck'}
+        </button>
+      </div>
 
       {error && <div className="error-message">{error}</div>}
       {successMessage && <div className="success-message">{successMessage}</div>}
@@ -148,8 +141,12 @@ function DeckList() {
               </div>
               <p className="deck-description">{deck.description || 'No description'}</p>
               <div className="deck-stats">
-                <span>📇 {deck.card_count} cards</span>
-                <span>👤 {deck.owner.username}</span>
+                <span className="stat-item">
+                  <span className="stat-label">Cards:</span> {deck.card_count}
+                </span>
+                <span className="stat-item">
+                  <span className="stat-label">Owner:</span> {deck.owner.username}
+                </span>
               </div>
               <div className="deck-actions">
                 <button onClick={() => navigate(`/decks/${deck.id}`)} className="btn-view">
@@ -166,7 +163,7 @@ function DeckList() {
           ))
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 

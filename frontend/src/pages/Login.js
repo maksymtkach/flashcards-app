@@ -36,8 +36,8 @@ function Login() {
   return (
     <div className="login-container">
       <div className="login-box">
-        <h1>📚 Flashcards</h1>
-        <h2>Welcome Back!</h2>
+        <h1>Flashcards</h1>
+        <h2>Authentication Required</h2>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

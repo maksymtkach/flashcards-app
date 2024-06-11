@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import PageLayout from '../components/PageLayout';
 import deckService from '../services/deckService';
 import cardService from '../services/cardService';
 import './DeckDetail.css';
@@ -145,24 +146,28 @@ function DeckDetail() {
   };
 
   if (loading) {
-    return <div className="loading">Loading deck...</div>;
+    return (
+      <PageLayout title="Deck Details">
+        <div className="loading">Loading deck...</div>
+      </PageLayout>
+    );
   }
 
   if (!deck) {
-    return <div className="error-container">Deck not found</div>;
+    return (
+      <PageLayout title="Error">
+        <div className="error-container">Deck not found</div>
+      </PageLayout>
+    );
   }
 
   return (
-    <div className="deck-detail-container">
+    <PageLayout title={deck.name} showNav={true}>
       <div className="deck-detail-header">
-        <button onClick={() => navigate('/decks')} className="btn-back">
-          ← Back to Decks
-        </button>
         <div className="deck-info">
-          <h1>{deck.name}</h1>
           <p className="deck-description">{deck.description || 'No description'}</p>
           <div className="deck-meta">
-            <span>📇 {cards.length} cards</span>
+            <span className="meta-item">{cards.length} cards</span>
             {deck.is_public && <span className="badge-public">Public</span>}
           </div>
         </div>
@@ -171,7 +176,7 @@ function DeckDetail() {
             Study Deck
           </button>
           <button onClick={handleAddCard} className="btn-add-card">
-            + Add Card
+            Add Card
           </button>
         </div>
       </div>
@@ -281,7 +286,7 @@ function DeckDetail() {
           ))
         )}
       </div>
-    </div>
+    </PageLayout>
   );
 }
 
