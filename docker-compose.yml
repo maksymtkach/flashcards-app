@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: flashcards_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flashcards_db
+      POSTGRES_USER: flashcards_user
+      POSTGRES_PASSWORD: flashcards_password_123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flashcards_user -d flashcards_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Django Backend (optional - run manually or via docker)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flashcards_backend
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+
+volumes:
+  postgres_data:
