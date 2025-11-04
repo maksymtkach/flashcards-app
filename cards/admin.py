@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Deck, Card, CardSide, StudySession, StudyAnswer
+from .models import (
+    Deck, Card, CardSide, StudySession, StudyAnswer,
+    Test, Question, Answer, TestAttempt, QuestionResponse
+)
 
 
 class CardSideInline(admin.TabularInline):
@@ -142,3 +145,120 @@ class StudyAnswerAdmin(admin.ModelAdmin):
             'fields': ('answered_at',)
         }),
     )
+
+
+# ============================================
+# TEST/QUIZ ADMIN
+# ============================================
+
+class AnswerInline(admin.TabularInline):
+    """Inline editor for answers within Question admin."""
+    model = Answer
+    extra = 4
+    fields = ['answer_text', 'is_correct', 'position']
+    ordering = ['position']
+
+
+class QuestionInline(admin.StackedInline):
+    """Inline editor for questions within Test admin."""
+    model = Question
+    extra = 1
+    fields = ['question_text', 'points', 'position']
+    ordering = ['position']
+    show_change_link = True
+
+
+@admin.register(Test)
+class TestAdmin(admin.ModelAdmin):
+    """Admin interface for Test model."""
+    list_display = ['title', 'owner', 'question_count', 'is_public', 'time_limit', 'created_at']
+    list_filter = ['is_public', 'created_at']
+    search_fields = ['title', 'description', 'owner__username']
+    readonly_fields = ['created_at', 'updated_at']
+    inlines = [QuestionInline]
+
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('owner', 'title', 'description')
+        }),
+        ('Settings', {
+            'fields': ('time_limit', 'is_public')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def question_count(self, obj):
+        """Display the number of questions in the test."""
+        return obj.question_count
+    question_count.short_description = 'Questions'
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    """Admin interface for Question model."""
+    list_display = ['__str__', 'test', 'points', 'position']
+    list_filter = ['test', 'points']
+    search_fields = ['question_text', 'test__title']
+    inlines = [AnswerInline]
+
+    fieldsets = (
+        ('Question', {
+            'fields': ('test', 'question_text', 'points', 'position')
+        }),
+    )
+
+
+@admin.register(Answer)
+class AnswerAdmin(admin.ModelAdmin):
+    """Admin interface for Answer model."""
+    list_display = ['question', 'answer_text', 'is_correct', 'position']
+    list_filter = ['is_correct']
+    search_fields = ['answer_text', 'question__question_text']
+
+
+class QuestionResponseInline(admin.TabularInline):
+    """Inline editor for responses within TestAttempt admin."""
+    model = QuestionResponse
+    extra = 0
+    fields = ['question', 'selected_answer', 'is_correct', 'points_earned']
+    readonly_fields = ['answered_at']
+    ordering = ['answered_at']
+
+
+@admin.register(TestAttempt)
+class TestAttemptAdmin(admin.ModelAdmin):
+    """Admin interface for TestAttempt model."""
+    list_display = ['user', 'test', 'status', 'score', 'max_score', 'percentage', 'started_at']
+    list_filter = ['status', 'started_at']
+    search_fields = ['user__username', 'test__title']
+    readonly_fields = ['started_at', 'percentage']
+    inlines = [QuestionResponseInline]
+
+    fieldsets = (
+        ('Attempt Information', {
+            'fields': ('user', 'test', 'status')
+        }),
+        ('Score', {
+            'fields': ('score', 'max_score', 'percentage')
+        }),
+        ('Timestamps', {
+            'fields': ('started_at', 'completed_at')
+        }),
+    )
+
+    def percentage(self, obj):
+        """Display percentage score."""
+        return f"{obj.percentage:.1f}%"
+    percentage.short_description = 'Percentage'
+
+
+@admin.register(QuestionResponse)
+class QuestionResponseAdmin(admin.ModelAdmin):
+    """Admin interface for QuestionResponse model."""
+    list_display = ['attempt', 'question', 'selected_answer', 'is_correct', 'points_earned']
+    list_filter = ['is_correct']
+    search_fields = ['attempt__user__username', 'question__question_text']
+    readonly_fields = ['answered_at']
