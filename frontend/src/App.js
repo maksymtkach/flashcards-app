@@ -9,13 +9,15 @@ import { AuthProvider } from './contexts/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './pages/Login';
 import DeckList from './pages/DeckList';
+import DeckDetail from './pages/DeckDetail';
 import StudySession from './pages/StudySession';
+import Statistics from './pages/Statistics';
 import './App.css';
 
 function App() {
   return (
     <AuthProvider>
-      <Router>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <div className="App">
           <Routes>
             {/* Public routes */}
@@ -31,10 +33,26 @@ function App() {
               }
             />
             <Route
+              path="/decks/:deckId"
+              element={
+                <PrivateRoute>
+                  <DeckDetail />
+                </PrivateRoute>
+              }
+            />
+            <Route
               path="/study/:deckId"
               element={
                 <PrivateRoute>
                   <StudySession />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/statistics"
+              element={
+                <PrivateRoute>
+                  <Statistics />
                 </PrivateRoute>
               }
             />
