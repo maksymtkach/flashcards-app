@@ -15,6 +15,8 @@ function DeckList() {
   const [error, setError] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newDeck, setNewDeck] = useState({ name: '', description: '', is_public: false });
+  const [creating, setCreating] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -38,14 +40,25 @@ function DeckList() {
 
   const handleCreateDeck = async (e) => {
     e.preventDefault();
+    if (!newDeck.name.trim()) {
+      setError('Deck name is required');
+      return;
+    }
+
+    setCreating(true);
+    setError('');
     try {
       await deckService.createDeck(newDeck);
       setNewDeck({ name: '', description: '', is_public: false });
       setShowCreateForm(false);
+      setSuccessMessage('Deck created successfully!');
+      setTimeout(() => setSuccessMessage(''), 3000);
       loadDecks();
     } catch (err) {
-      setError('Failed to create deck');
+      setError(err.response?.data?.message || 'Failed to create deck');
       console.error(err);
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -74,6 +87,9 @@ function DeckList() {
       <header className="deck-header">
         <h1>📚 My Flashcard Decks</h1>
         <div className="header-actions">
+          <button onClick={() => navigate('/statistics')} className="btn-statistics">
+            📊 Statistics
+          </button>
           <button onClick={() => setShowCreateForm(!showCreateForm)} className="btn-create">
             {showCreateForm ? 'Cancel' : '+ New Deck'}
           </button>
@@ -84,6 +100,7 @@ function DeckList() {
       </header>
 
       {error && <div className="error-message">{error}</div>}
+      {successMessage && <div className="success-message">{successMessage}</div>}
 
       {showCreateForm && (
         <div className="create-deck-form">
@@ -109,8 +126,8 @@ function DeckList() {
               />
               Make public
             </label>
-            <button type="submit" className="btn-submit">
-              Create Deck
+            <button type="submit" className="btn-submit" disabled={creating}>
+              {creating ? 'Creating...' : 'Create Deck'}
             </button>
           </form>
         </div>

@@ -22,13 +22,19 @@
 }
 
 .btn-create,
-.btn-logout {
+.btn-logout,
+.btn-statistics {
   padding: 10px 20px;
   border: none;
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.btn-statistics {
+  background: #e3f2fd;
+  color: #1976d2;
 }
 
 .btn-create {
@@ -42,7 +48,8 @@
 }
 
 .btn-create:hover,
-.btn-logout:hover {
+.btn-logout:hover,
+.btn-statistics:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -217,4 +224,34 @@
   border-radius: 6px;
   margin-bottom: 20px;
   text-align: center;
+}
+
+.success-message {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  text-align: center;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: #5568d3;
 }
