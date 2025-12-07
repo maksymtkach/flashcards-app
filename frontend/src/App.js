@@ -12,6 +12,10 @@ import DeckList from './pages/DeckList';
 import DeckDetail from './pages/DeckDetail';
 import StudySession from './pages/StudySession';
 import Statistics from './pages/Statistics';
+import TestList from './pages/TestList';
+import TestCreate from './pages/TestCreate';
+import TestTake from './pages/TestTake';
+import TestResults from './pages/TestResults';
 import './App.css';
 
 function App() {
@@ -53,6 +57,46 @@ function App() {
               element={
                 <PrivateRoute>
                   <Statistics />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tests"
+              element={
+                <PrivateRoute>
+                  <TestList />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tests/create"
+              element={
+                <PrivateRoute>
+                  <TestCreate />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tests/:testId/edit"
+              element={
+                <PrivateRoute>
+                  <TestCreate />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tests/:testId/take"
+              element={
+                <PrivateRoute>
+                  <TestTake />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tests/results/:attemptId"
+              element={
+                <PrivateRoute>
+                  <TestResults />
                 </PrivateRoute>
               }
             />

@@ -220,6 +220,12 @@ class Test(models.Model):
     A test/quiz created by a user.
     Contains multiple-choice questions.
     """
+    ACCESS_CHOICES = [
+        ('private', 'Private'),
+        ('public', 'Public'),
+        ('assessment', 'Assessment for Students'),
+    ]
+
     owner = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -232,7 +238,13 @@ class Test(models.Model):
         null=True,
         help_text="Time limit in minutes (optional)"
     )
-    is_public = models.BooleanField(default=False)
+    access_type = models.CharField(
+        max_length=20,
+        choices=ACCESS_CHOICES,
+        default='private',
+        help_text="Access control for this test"
+    )
+    is_public = models.BooleanField(default=False)  # Kept for backward compatibility
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -254,6 +266,7 @@ class Test(models.Model):
 class Question(models.Model):
     """
     A multiple-choice question in a test.
+    Supports single or multiple correct answers.
     """
     test = models.ForeignKey(
         Test,
@@ -263,6 +276,14 @@ class Question(models.Model):
     question_text = models.TextField()
     position = models.PositiveIntegerField(default=0)
     points = models.PositiveIntegerField(default=1)
+    shuffle_answers = models.BooleanField(
+        default=False,
+        help_text="Shuffle answer options when displaying question"
+    )
+    allow_multiple_answers = models.BooleanField(
+        default=False,
+        help_text="Allow selecting multiple correct answers"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -275,9 +296,9 @@ class Question(models.Model):
         return f"Q{self.position + 1}: {self.question_text[:50]}"
 
     @property
-    def correct_answer(self):
-        """Returns the correct answer option."""
-        return self.answers.filter(is_correct=True).first()
+    def correct_answers(self):
+        """Returns all correct answer options."""
+        return self.answers.filter(is_correct=True)
 
 
 class Answer(models.Model):
@@ -362,6 +383,7 @@ class TestAttempt(models.Model):
 class QuestionResponse(models.Model):
     """
     Records a user's response to a question during a test attempt.
+    Supports multiple answer selections.
     """
     attempt = models.ForeignKey(
         TestAttempt,
@@ -373,12 +395,10 @@ class QuestionResponse(models.Model):
         on_delete=models.CASCADE,
         related_name='responses'
     )
-    selected_answer = models.ForeignKey(
+    selected_answers = models.ManyToManyField(
         Answer,
-        on_delete=models.CASCADE,
-        blank=True,
-        null=True,
-        related_name='selections'
+        related_name='selections',
+        blank=True
     )
     is_correct = models.BooleanField(default=False)
     points_earned = models.FloatField(default=0.0)

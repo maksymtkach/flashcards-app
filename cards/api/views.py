@@ -3,14 +3,17 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from cards.models import Deck, Card, StudySession
-from cards.services import DeckService, CardService, StudyService
+from cards.models import Deck, Card, StudySession, Test, Question, TestAttempt
+from cards.services import DeckService, CardService, StudyService, TestService, TestAttemptService
 from .serializers import (
     DeckSerializer, DeckDetailSerializer, DeckCreateSerializer,
     CardSerializer, CardCreateSerializer,
     StudySessionSerializer, StudySessionDetailSerializer,
     StudySessionCreateSerializer, StudyAnswerCreateSerializer,
-    UserStatisticsSerializer, CardStatisticsSerializer
+    UserStatisticsSerializer, CardStatisticsSerializer,
+    TestSerializer, TestDetailSerializer, TestCreateSerializer,
+    QuestionSerializer, QuestionCreateSerializer,
+    TestAttemptSerializer, TestAttemptDetailSerializer
 )
 
 

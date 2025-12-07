@@ -28,6 +28,12 @@ function PageLayout({ children, title, showNav = true, maxWidth = '1200px' }) {
                 My Decks
               </button>
               <button
+                onClick={() => navigate('/tests')}
+                className="nav-link"
+              >
+                Tests
+              </button>
+              <button
                 onClick={() => navigate('/statistics')}
                 className="nav-link"
               >

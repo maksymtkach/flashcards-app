@@ -163,7 +163,7 @@ class QuestionInline(admin.StackedInline):
     """Inline editor for questions within Test admin."""
     model = Question
     extra = 1
-    fields = ['question_text', 'points', 'position']
+    fields = ['question_text', 'points', 'shuffle_answers', 'allow_multiple_answers', 'position']
     ordering = ['position']
     show_change_link = True
 
@@ -171,8 +171,8 @@ class QuestionInline(admin.StackedInline):
 @admin.register(Test)
 class TestAdmin(admin.ModelAdmin):
     """Admin interface for Test model."""
-    list_display = ['title', 'owner', 'question_count', 'is_public', 'time_limit', 'created_at']
-    list_filter = ['is_public', 'created_at']
+    list_display = ['title', 'owner', 'question_count', 'access_type', 'time_limit', 'created_at']
+    list_filter = ['access_type', 'is_public', 'created_at']
     search_fields = ['title', 'description', 'owner__username']
     readonly_fields = ['created_at', 'updated_at']
     inlines = [QuestionInline]
@@ -182,7 +182,7 @@ class TestAdmin(admin.ModelAdmin):
             'fields': ('owner', 'title', 'description')
         }),
         ('Settings', {
-            'fields': ('time_limit', 'is_public')
+            'fields': ('access_type', 'time_limit', 'is_public')
         }),
         ('Timestamps', {
             'fields': ('created_at', 'updated_at'),
@@ -199,14 +199,17 @@ class TestAdmin(admin.ModelAdmin):
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     """Admin interface for Question model."""
-    list_display = ['__str__', 'test', 'points', 'position']
-    list_filter = ['test', 'points']
+    list_display = ['__str__', 'test', 'points', 'shuffle_answers', 'allow_multiple_answers', 'position']
+    list_filter = ['test', 'points', 'shuffle_answers', 'allow_multiple_answers']
     search_fields = ['question_text', 'test__title']
     inlines = [AnswerInline]
 
     fieldsets = (
         ('Question', {
             'fields': ('test', 'question_text', 'points', 'position')
+        }),
+        ('Options', {
+            'fields': ('shuffle_answers', 'allow_multiple_answers')
         }),
     )
 
@@ -223,7 +226,7 @@ class QuestionResponseInline(admin.TabularInline):
     """Inline editor for responses within TestAttempt admin."""
     model = QuestionResponse
     extra = 0
-    fields = ['question', 'selected_answer', 'is_correct', 'points_earned']
+    fields = ['question', 'is_correct', 'points_earned']
     readonly_fields = ['answered_at']
     ordering = ['answered_at']
 
@@ -258,7 +261,13 @@ class TestAttemptAdmin(admin.ModelAdmin):
 @admin.register(QuestionResponse)
 class QuestionResponseAdmin(admin.ModelAdmin):
     """Admin interface for QuestionResponse model."""
-    list_display = ['attempt', 'question', 'selected_answer', 'is_correct', 'points_earned']
+    list_display = ['attempt', 'question', 'get_selected_answers', 'is_correct', 'points_earned']
     list_filter = ['is_correct']
     search_fields = ['attempt__user__username', 'question__question_text']
     readonly_fields = ['answered_at']
+
+    def get_selected_answers(self, obj):
+        """Display selected answers."""
+        answers = obj.selected_answers.all()
+        return ", ".join([f"{a.answer_text[:30]}" for a in answers]) if answers else "None"
+    get_selected_answers.short_description = 'Selected Answers'
