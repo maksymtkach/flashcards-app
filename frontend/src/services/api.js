@@ -6,7 +6,7 @@
 import axios from 'axios';
 
 // API Base URL - Django backend
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
 
 // Create axios instance
 const api = axios.create({
